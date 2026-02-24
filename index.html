@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Girl Dinner Diner By Lauren</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .tagline {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .controls {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 15px;
+            font-size: 16px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            transition: border-color 0.3s;
+        }
+
+        .search-box:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .filters {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        select {
+            padding: 12px 20px;
+            font-size: 16px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            transition: border-color 0.3s;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .reviews-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .review-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .review-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+        }
+
+        .review-image {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+        }
+
+        .review-content {
+            padding: 25px;
+        }
+
+        .restaurant-name {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .meta-info {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+
+        .cuisine-badge {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .location-badge {
+            background: #f3e5f5;
+            color: #7b1fa2;
+        }
+
+        .rating {
+            font-size: 1.3em;
+            color: #ffa726;
+            margin-bottom: 15px;
+        }
+
+        .review-text {
+            color: #555;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .review-date {
+            color: #999;
+            font-size: 0.9em;
+        }
+
+        .no-results {
+            text-align: center;
+            color: white;
+            font-size: 1.5em;
+            padding: 60px 20px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2em;
+            }
+
+            .reviews-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .filters {
+                flex-direction: column;
+            }
+
+            select {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🍽️ Girl Dinner Diner</h1>
+            <p class="tagline">By Lauren - Exploring the best flavors, one bite at a time</p>
+        </header>
+
+        <div class="controls">
+            <input type="text" id="searchBox" class="search-box" placeholder="Search restaurants or reviews...">
+
+            <div class="filters">
+                <select id="cuisineFilter">
+                    <option value="all">All Cuisines</option>
+                    <option value="Italian">Italian</option>
+                    <option value="Japanese">Japanese</option>
+                    <option value="Mexican">Mexican</option>
+                    <option value="American">American</option>
+                    <option value="French">French</option>
+                    <option value="Thai">Thai</option>
+                    <option value="Indian">Indian</option>
+                    <option value="Chinese">Chinese</option>
+                </select>
+
+                <select id="locationFilter">
+                    <option value="all">All Locations</option>
+                    <option value="Downtown">Downtown</option>
+                    <option value="Midtown">Midtown</option>
+                    <option value="Uptown">Uptown</option>
+                    <option value="West Side">West Side</option>
+                    <option value="East Side">East Side</option>
+                    <option value="Suburbs">Suburbs</option>
+                </select>
+            </div>
+        </div>
+
+        <div id="reviewsContainer" class="reviews-grid"></div>
+    </div>
+
+    <script>
+        // Sample reviews - Add your girlfriend's reviews here!
+        const reviews = [
+            {
+                restaurant: "Bella Italia",
+                cuisine: "Italian",
+                location: "Downtown",
+                rating: 5,
+                review: "Absolutely phenomenal pasta! The carbonara was creamy perfection, and the homemade focaccia bread was divine. The ambiance transported us straight to Rome. A must-visit for Italian food lovers!",
+                date: "2024-02-15",
+                image: "https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?w=800&q=80"
+            },
+            {
+                restaurant: "Sakura Sushi Bar",
+                cuisine: "Japanese",
+                location: "Midtown",
+                rating: 5,
+                review: "The freshest sushi I've ever had! Each piece was a work of art. The chef's omakase was incredible - every course was surprising and delicious. The tuna melted in my mouth!",
+                date: "2024-02-10",
+                image: "https://images.unsplash.com/photo-1579584425555-c3ce17fd4351?w=800&q=80"
+            },
+            {
+                restaurant: "Taco Fiesta",
+                cuisine: "Mexican",
+                location: "West Side",
+                rating: 4,
+                review: "Authentic Mexican street food at its finest! The al pastor tacos were bursting with flavor, and the homemade salsa verde had the perfect kick. Great margaritas too!",
+                date: "2024-02-08",
+                image: "https://images.unsplash.com/photo-1565299585323-38d6b0865b47?w=800&q=80"
+            },
+            {
+                restaurant: "The Steakhouse",
+                cuisine: "American",
+                location: "Downtown",
+                rating: 5,
+                review: "Best steak in town, hands down! Perfectly cooked medium-rare ribeye with incredible marbling. The truffle mac and cheese side was decadent. Worth every penny!",
+                date: "2024-02-05",
+                image: "https://images.unsplash.com/photo-1600891964092-4316c288032e?w=800&q=80"
+            },
+            {
+                restaurant: "Le Petit Bistro",
+                cuisine: "French",
+                location: "Uptown",
+                rating: 5,
+                review: "Charming French bistro with authentic cuisine. The coq au vin was rich and flavorful, and the crème brûlée was the best I've ever tasted. Romantic atmosphere perfect for date night!",
+                date: "2024-02-01",
+                image: "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=800&q=80"
+            },
+            {
+                restaurant: "Thai Spice",
+                cuisine: "Thai",
+                location: "East Side",
+                rating: 4,
+                review: "Amazing pad thai with the perfect balance of sweet, salty, and tangy. The green curry had just the right amount of heat. Generous portions and friendly service!",
+                date: "2024-01-28",
+                image: "https://images.unsplash.com/photo-1559314809-0d155014e29e?w=800&q=80"
+            },
+            {
+                restaurant: "Curry Palace",
+                cuisine: "Indian",
+                location: "Midtown",
+                rating: 5,
+                review: "Incredible Indian cuisine! The butter chicken was velvety smooth and the naan bread was perfectly fluffy. The spice levels were spot-on. Don't skip the mango lassi!",
+                date: "2024-01-25",
+                image: "https://images.unsplash.com/photo-1585937421612-70a008356fbe?w=800&q=80"
+            },
+            {
+                restaurant: "Dragon Wok",
+                cuisine: "Chinese",
+                location: "Suburbs",
+                rating: 4,
+                review: "Delicious Szechuan dishes with authentic flavors. The mapo tofu had great heat and complexity. Kung pao chicken was crispy and flavorful. Great value for the quality!",
+                date: "2024-01-20",
+                image: "https://images.unsplash.com/photo-1525755662778-989d0524087e?w=800&q=80"
+            }
+        ];
+
+        function createStars(rating) {
+            return '★'.repeat(rating) + '☆'.repeat(5 - rating);
+        }
+
+        function displayReviews(reviewsToShow) {
+            const container = document.getElementById('reviewsContainer');
+
+            if (reviewsToShow.length === 0) {
+                container.innerHTML = '<div class="no-results">No reviews found. Try adjusting your filters!</div>';
+                return;
+            }
+
+            container.innerHTML = reviewsToShow.map(review => `
+                <div class="review-card">
+                    <img src="${review.image}" alt="${review.restaurant}" class="review-image">
+                    <div class="review-content">
+                        <div class="restaurant-name">${review.restaurant}</div>
+                        <div class="meta-info">
+                            <span class="badge cuisine-badge">${review.cuisine}</span>
+                            <span class="badge location-badge">${review.location}</span>
+                        </div>
+                        <div class="rating">${createStars(review.rating)}</div>
+                        <div class="review-text">${review.review}</div>
+                        <div class="review-date">Reviewed on ${new Date(review.date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function filterReviews() {
+            const searchTerm = document.getElementById('searchBox').value.toLowerCase();
+            const cuisineFilter = document.getElementById('cuisineFilter').value;
+            const locationFilter = document.getElementById('locationFilter').value;
+
+            const filtered = reviews.filter(review => {
+                const matchesSearch = review.restaurant.toLowerCase().includes(searchTerm) ||
+                                    review.review.toLowerCase().includes(searchTerm);
+                const matchesCuisine = cuisineFilter === 'all' || review.cuisine === cuisineFilter;
+                const matchesLocation = locationFilter === 'all' || review.location === locationFilter;
+
+                return matchesSearch && matchesCuisine && matchesLocation;
+            });
+
+            displayReviews(filtered);
+        }
+
+        // Event listeners
+        document.getElementById('searchBox').addEventListener('input', filterReviews);
+        document.getElementById('cuisineFilter').addEventListener('change', filterReviews);
+        document.getElementById('locationFilter').addEventListener('change', filterReviews);
+
+        // Initial display
+        displayReviews(reviews);
+    </script>
+</body>
+</html>
